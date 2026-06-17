@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>FLASH BRAIN — Paramètres</title>
+  <link rel="stylesheet" href="core.css">
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <style>
+    body{padding-bottom:80px;}
+    .set-page{display:flex;flex-direction:column;align-items:center;padding:0 20px 40px;gap:8px;width:100%;}
+    .set-hd{width:100%;padding:24px 0 16px;text-align:center;}
+    .set-title{font-family:var(--ac);font-size:1.4rem;font-weight:900;color:var(--c);}
+
+    .set-section{width:100%;max-width:400px;margin-top:16px;}
+    .set-sec-label{font-size:0.68rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--txd);margin-bottom:10px;padding-left:2px;}
+
+    .set-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);margin-bottom:8px;}
+    .set-row-info{flex:1;}
+    .set-row-label{font-weight:600;font-size:0.92rem;}
+    .set-row-desc{font-size:0.72rem;color:var(--txd);margin-top:2px;}
+
+    /* Toggle switch */
+    .toggle{position:relative;width:48px;height:26px;flex-shrink:0;}
+    .toggle input{opacity:0;width:0;height:0;position:absolute;}
+    .toggle-slider{position:absolute;inset:0;background:rgba(255,255,255,0.1);border-radius:13px;cursor:pointer;transition:var(--t);border:1px solid var(--br);}
+    .toggle-slider::before{content:'';position:absolute;width:20px;height:20px;left:2px;top:2px;background:#aaa;border-radius:50%;transition:var(--t);}
+    .toggle input:checked + .toggle-slider{background:rgba(0,229,255,0.25);border-color:var(--c);}
+    .toggle input:checked + .toggle-slider::before{transform:translateX(22px);background:var(--c);box-shadow:0 0 8px var(--c);}
+
+    /* Slider volume */
+    .vol-slider{width:100%;max-width:400px;padding:0 18px;margin-bottom:12px;}
+    .vol-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+    .vol-label{font-size:0.75rem;color:var(--txd);font-weight:600;}
+    .vol-val{font-size:0.75rem;color:var(--c);font-family:var(--ac);}
+    input[type=range]{width:100%;height:5px;border-radius:3px;background:var(--br);-webkit-appearance:none;cursor:pointer;}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--cg);}
+
+    /* Langue */
+    .lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:400px;}
+    .lang-btn{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);cursor:pointer;color:var(--txd);transition:var(--t);}
+    .lang-btn:hover{border-color:var(--brh);color:var(--tx);}
+    .lang-btn.active{border-color:var(--c);background:var(--cd);color:var(--c);}
+    .lang-flag{font-size:1.5rem;}
+    .lang-name{font-weight:700;font-size:0.9rem;}
+
+    /* Firebase section */
+    .fb-section{width:100%;max-width:400px;margin-top:16px;}
+    .fb-box{padding:16px 18px;background:rgba(255,75,0,0.06);border:1px solid rgba(255,75,0,0.2);border-radius:var(--rlg);display:flex;flex-direction:column;gap:10px;}
+    .fb-title{font-weight:700;color:var(--fl);font-size:0.9rem;}
+    .fb-desc{font-size:0.78rem;color:var(--txd);line-height:1.5;}
+    .fb-status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
+    .fb-status-dot.ok{background:var(--ok);}
+    .fb-status-dot.off{background:var(--er);}
+    .guide-btn{padding:10px 16px;background:var(--fl);color:white;font-weight:700;font-size:0.85rem;border-radius:var(--rsm);border:none;cursor:pointer;align-self:flex-start;transition:var(--t);}
+    .guide-btn:hover{filter:brightness(1.1);}
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><div class="ambient-orb orb-1"></div><div class="ambient-orb orb-2"></div></div>
+  <div class="page fade-in">
+    <div class="page-inner">
+      <div class="set-page">
+
+        <div class="set-hd"><div class="set-title">⚙️ Paramètres</div></div>
+
+        <!-- LANGUE -->
+        <div class="set-section">
+          <div class="set-sec-label">Langue / Language</div>
+          <div class="lang-grid">
+            <button class="lang-btn" id="lang-fr" onclick="setLang('fr')">
+              <span class="lang-flag">🇫🇷</span>
+              <span class="lang-name">Français</span>
+            </button>
+            <button class="lang-btn" id="lang-en" onclick="setLang('en')">
+              <span class="lang-flag">🇬🇧</span>
+              <span class="lang-name">English</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SON -->
+        <div class="set-section">
+          <div class="set-sec-label">Son & Musique</div>
+
+          <div class="set-row">
+            <div class="set-row-info">
+              <div class="set-row-label">Effets sonores</div>
+              <div class="set-row-desc">Sons des actions et du jeu</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-sfx" onchange="onSFX(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="vol-slider" id="sfx-vol-wrap">
+            <div class="vol-row"><span class="vol-label">Volume SFX</span><span class="vol-val" id="sfx-vol-val">70%</span></div>
+            <input type="range" id="sfx-vol" min="0" max="1" step="0.05" oninput="onSFXVol(this.value)">
+          </div>
+
+          <div class="set-row">
+            <div class="set-row-info">
+              <div class="set-row-label">Musique d'ambiance</div>
+              <div class="set-row-desc">Musique générative par page</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-music" onchange="onMusic(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="vol-slider" id="music-vol-wrap">
+            <div class="vol-row"><span class="vol-label">Volume Musique</span><span class="vol-val" id="music-vol-val">35%</span></div>
+            <input type="range" id="music-vol" min="0" max="1" step="0.05" oninput="onMusicVol(this.value)">
+          </div>
+        </div>
+
+        <!-- NARRATEUR & VIBRATIONS -->
+        <div class="set-section">
+          <div class="set-sec-label">Expérience</div>
+
+          <div class="set-row">
+            <div class="set-row-info">
+              <div class="set-row-label">Narrateur vocal</div>
+              <div class="set-row-desc">Voix qui commente le jeu en direct</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-narrator" onchange="onNarrator(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="set-row">
+            <div class="set-row-info">
+              <div class="set-row-label">Vibrations</div>
+              <div class="set-row-desc">Retour haptique sur mobile</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-vibrate" onchange="onVibrate(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- FIREBASE -->
+        <div class="fb-section">
+          <div class="set-sec-label">Multijoueur & Classement</div>
+          <div class="fb-box">
+            <div class="fb-title">🔥 Configuration Firebase</div>
+            <div class="fb-desc">
+              <span class="fb-status-dot" id="fb-dot"></span>
+              <span id="fb-status-text">Vérification...</span><br><br>
+              Pour activer le classement mondial réel et les salles online en temps réel, tu dois créer un projet Firebase gratuit et renseigner ta config dans <strong>engine.js</strong>.
+            </div>
+            <button class="guide-btn" onclick="goTo('GUIDE_FIREBASE.html')">📖 Voir le guide</button>
+          </div>
+        </div>
+
+        <!-- TEST AUDIO -->
+        <div class="set-section">
+          <div class="set-sec-label">Tester les sons</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:400px;">
+            <button class="btn-s" style="width:auto;padding:10px 16px;font-size:0.82rem" onclick="Audio.init();SFX.correct()">✅ Correct</button>
+            <button class="btn-s" style="width:auto;padding:10px 16px;font-size:0.82rem" onclick="Audio.init();SFX.wrong()">❌ Erreur</button>
+            <button class="btn-s" style="width:auto;padding:10px 16px;font-size:0.82rem" onclick="Audio.init();SFX.flash()">⚡ Flash</button>
+            <button class="btn-s" style="width:auto;padding:10px 16px;font-size:0.82rem" onclick="Audio.init();SFX.levelup()">🎉 Level up</button>
+            <button class="btn-s" style="width:auto;padding:10px 16px;font-size:0.82rem" onclick="Audio.init();SFX.win()">🏆 Victoire</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav-bar">
+    <a class="nav-item" data-nav="menu"    href="menu.html"><span class="nav-icon">🏠</span>Accueil</a>
+    <a class="nav-item" data-nav="world"   href="world.html"><span class="nav-icon">🌍</span>Monde</a>
+    <a class="nav-item" data-nav="profile" href="profile.html"><span class="nav-icon">👤</span>Profil</a>
+    <a class="nav-item active" data-nav="settings" href="settings.html"><span class="nav-icon">⚙️</span>Réglages</a>
+  </nav>
+
+  <script src="engine.js"></script>
+  <script src="audio.js"></script>
+  <script>
+    Audio.init();
+
+    window.addEventListener('load',()=>{
+      const prefs=loadPrefs();
+
+      // Langue
+      document.getElementById('lang-fr').classList.toggle('active', prefs.lang!=='en');
+      document.getElementById('lang-en').classList.toggle('active', prefs.lang==='en');
+
+      // Toggles
+      document.getElementById('toggle-sfx').checked      = prefs.sfxEnabled!==false;
+      document.getElementById('toggle-music').checked    = prefs.musicEnabled!==false;
+      document.getElementById('toggle-narrator').checked = prefs.narratorEnabled!==false;
+      document.getElementById('toggle-vibrate').checked  = prefs.vibrateEnabled!==false;
+
+      // Volume sliders
+      const mv=prefs.musicVol??0.35, sv=prefs.sfxVol??0.7;
+      document.getElementById('music-vol').value=mv;
+      document.getElementById('sfx-vol').value=sv;
+      document.getElementById('music-vol-val').textContent=Math.round(mv*100)+'%';
+      document.getElementById('sfx-vol-val').textContent=Math.round(sv*100)+'%';
+
+      // Firebase status
+      const dot=document.getElementById('fb-dot'), txt=document.getElementById('fb-status-text');
+      if(_firebaseReady){
+        dot.className='fb-status-dot ok';
+        txt.textContent='Firebase connecté — Classement mondial et salles online actifs ✓';
+      } else {
+        dot.className='fb-status-dot off';
+        txt.textContent='Firebase non configuré — Mode simulation activé. Suis le guide pour l\'activer.';
+      }
+
+      setActiveNav('settings');
+    });
+
+    function setLang(lang){
+      const prefs=loadPrefs(); prefs.lang=lang; savePrefs(prefs);
+      document.getElementById('lang-fr').classList.toggle('active',lang==='fr');
+      document.getElementById('lang-en').classList.toggle('active',lang==='en');
+      showToast(lang==='fr'?'Langue : Français 🇫🇷':'Language: English 🇬🇧','success');
+      SFX.select();
+    }
+    function onSFX(v){
+      Audio.setSFXEnabled(v);
+      const prefs=loadPrefs(); prefs.sfxEnabled=v; savePrefs(prefs);
+      if(v) SFX.select();
+    }
+    function onMusic(v){
+      Audio.setMusicEnabled(v);
+      const prefs=loadPrefs(); prefs.musicEnabled=v; savePrefs(prefs);
+    }
+    function onSFXVol(v){
+      Audio.setSFXVol(parseFloat(v));
+      document.getElementById('sfx-vol-val').textContent=Math.round(v*100)+'%';
+      const prefs=loadPrefs(); prefs.sfxVol=parseFloat(v); savePrefs(prefs);
+      SFX.select();
+    }
+    function onMusicVol(v){
+      Audio.setMusicVol(parseFloat(v));
+      document.getElementById('music-vol-val').textContent=Math.round(v*100)+'%';
+      const prefs=loadPrefs(); prefs.musicVol=parseFloat(v); savePrefs(prefs);
+    }
+    function onNarrator(v){
+      _narratorEnabled=v;
+      const prefs=loadPrefs(); prefs.narratorEnabled=v; savePrefs(prefs);
+      if(v) setTimeout(()=>narrate('welcome'),200);
+    }
+    function onVibrate(v){
+      _vibrateEnabled=v;
+      const prefs=loadPrefs(); prefs.vibrateEnabled=v; savePrefs(prefs);
+      if(v) vibrate([50,30,80]);
+    }
+  </script>
+</body>
+</html>

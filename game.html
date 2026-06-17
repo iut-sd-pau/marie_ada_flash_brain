@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>FLASH BRAIN — Jeu</title>
+  <link rel="stylesheet" href="core.css">
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <style>
+    body{overflow:hidden;user-select:none;}
+    .hud{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;background:rgba(6,6,15,0.85);border-bottom:1px solid var(--br);backdrop-filter:blur(14px);gap:10px;}
+    .hud-player{display:flex;align-items:center;gap:8px;flex-shrink:0;max-width:140px;}
+    .hud-av{width:30px;height:30px;border-radius:50%;background:var(--cd);border:1px solid var(--c);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;color:var(--c);flex-shrink:0;}
+    .hud-name{font-weight:600;font-size:0.83rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .hud-rk{font-size:0.6rem;padding:2px 6px;border-radius:10px;margin-top:2px;}
+    .hud-mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+    .hud-rlbl{font-size:0.62rem;color:var(--txd);letter-spacing:0.06em;}
+    .hud-prog{width:100%;max-width:120px;height:4px;background:var(--br);border-radius:2px;overflow:hidden;}
+    .hud-prog-fill{height:100%;background:var(--c);border-radius:2px;transition:width 0.5s;box-shadow:0 0 6px var(--c);}
+    .hud-sc{display:flex;align-items:baseline;gap:3px;flex-shrink:0;}
+    .hud-sc-num{font-family:var(--ac);font-size:1.3rem;font-weight:700;color:var(--go);}
+    .hud-sc-lbl{font-size:0.62rem;color:var(--txd);}
+    .hud-sc-num.pop{animation:scpop 0.35s ease;}
+    @keyframes scpop{0%{transform:scale(1)}50%{transform:scale(1.5);color:var(--ok)}100%{transform:scale(1)}}
+
+    .game-area{flex:1;display:flex;flex-direction:column;align-items:center;padding:14px 16px 20px;gap:12px;overflow-y:auto;}
+
+    /* Online opponents */
+    .opp-bar{width:100%;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+    .opp-chip{display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--bc);border:1px solid var(--br);border-radius:20px;font-size:0.76rem;transition:border-color 0.3s;}
+    .opp-chip.typing{border-color:var(--go);animation:chip-p 1s ease-in-out infinite;}
+    .opp-chip.correct{border-color:var(--ok);}
+    .opp-chip.wrong{border-color:var(--er);}
+    @keyframes chip-p{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,0.35)}50%{box-shadow:0 0 0 6px rgba(255,209,102,0)}}
+    .opp-av{width:20px;height:20px;border-radius:50%;background:var(--pud);display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;color:var(--pu);}
+    .opp-name{font-weight:600;}
+    .opp-sc{color:var(--go);font-weight:700;font-family:var(--ac);font-size:0.78rem;}
+
+    /* Timer */
+    .timer-wrap{position:relative;width:118px;height:118px;flex-shrink:0;}
+    .tsv{width:100%;height:100%;transform:rotate(-90deg);}
+    .ttrack{fill:none;stroke:rgba(255,255,255,0.05);stroke-width:8;}
+    .tarc{fill:none;stroke:var(--c);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 0.9s linear,stroke 0.3s;filter:drop-shadow(0 0 6px var(--c));}
+    .t-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}
+    .t-num{font-family:var(--ac);font-size:2.2rem;font-weight:900;color:var(--c);line-height:1;transition:color 0.3s;}
+    .t-sec{font-size:0.6rem;color:var(--txf);letter-spacing:0.12em;}
+    .timer-wrap.warn .tarc{stroke:var(--er);filter:drop-shadow(0 0 8px var(--er));}
+    .timer-wrap.warn .t-num{color:var(--er);}
+    .timer-wrap.flash-mode .tarc{stroke:var(--fl);filter:drop-shadow(0 0 10px var(--flg));}
+    .timer-wrap.flash-mode .t-num{color:var(--fl);}
+
+    /* Streak */
+    .streak-bar{display:flex;gap:5px;justify-content:center;min-height:14px;}
+    .s-dot{width:10px;height:10px;border-radius:50%;background:var(--txf);transition:background 0.2s,transform 0.2s;}
+    .s-dot.on{background:var(--fl);transform:scale(1.2);box-shadow:0 0 6px var(--fl);}
+
+    /* Word card */
+    .word-card{width:100%;max-width:380px;}
+    .wc-sec{padding:18px 20px;}
+    .wc-div{height:1px;background:var(--br);}
+    .wc-lbl{font-size:0.64rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--txf);margin-bottom:7px;}
+    .wc-word{font-family:var(--ac);font-size:clamp(1.8rem,7vw,2.5rem);font-weight:900;color:var(--tx);letter-spacing:0.06em;}
+    .wc-rule{font-size:0.98rem;font-weight:600;color:var(--go);line-height:1.4;}
+
+    /* Answer with validation indicator */
+    .ans-wrap{width:100%;max-width:380px;display:flex;flex-direction:column;gap:6px;}
+    .ans-row{display:flex;gap:10px;}
+    .ans-inp{flex:1;padding:14px 16px;background:rgba(255,255,255,0.06);border:1px solid var(--br);border-radius:var(--rmd);color:var(--tx);font-size:1rem;font-family:var(--ui);transition:var(--t);}
+    .ans-inp::placeholder{color:var(--txf);}
+    .ans-inp:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 3px var(--cd);}
+    .ans-inp:disabled{opacity:0.38;}
+    .ans-inp.valid-word  {border-color:var(--ok)!important;box-shadow:0 0 0 3px rgba(6,214,160,0.15)!important;}
+    .ans-inp.invalid-word{border-color:var(--er)!important;box-shadow:0 0 0 3px rgba(239,71,111,0.1)!important;}
+    .ans-hint{font-size:0.72rem;height:16px;padding-left:4px;transition:color 0.2s;}
+    .ans-hint.ok{color:var(--ok);}
+    .ans-hint.bad{color:var(--er);}
+    .ans-hint.check{color:var(--txd);}
+
+    .btn-submit{width:50px;height:50px;flex-shrink:0;background:var(--ok);color:#04040a;border-radius:var(--rmd);font-size:1.3rem;display:flex;align-items:center;justify-content:center;font-weight:700;border:none;cursor:pointer;box-shadow:0 0 14px rgba(6,214,160,0.35);transition:var(--t);}
+    .btn-submit:hover{filter:brightness(1.1);transform:scale(1.05);}
+    .btn-submit:active{transform:scale(0.95);}
+
+    /* Actions */
+    .g-actions{display:flex;gap:10px;width:100%;max-width:380px;}
+    .btn-flash{flex:1;padding:13px 12px;background:linear-gradient(135deg,var(--fl),#ff0080);color:white;font-weight:800;font-size:0.93rem;font-family:var(--ac);letter-spacing:0.06em;border-radius:var(--rmd);box-shadow:0 0 18px var(--flg);border:none;cursor:pointer;transition:var(--t);}
+    .btn-flash:hover{filter:brightness(1.1);transform:translateY(-2px);}
+    .btn-flash:active{transform:scale(0.96);}
+    .btn-flash.used{opacity:0.28;box-shadow:none;pointer-events:none;}
+    .btn-quit{padding:13px 16px;background:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:var(--rmd);color:var(--txd);font-size:0.85rem;cursor:pointer;transition:var(--t);}
+    .btn-quit:hover{border-color:var(--er);color:var(--er);}
+
+    /* Countdown overlay */
+    .cd-ov{position:fixed;inset:0;z-index:200;background:rgba(6,6,15,0.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;}
+    .cd-ov.hidden{display:none;}
+    .cd-num{font-family:var(--ac);font-size:9rem;font-weight:900;color:var(--c);text-shadow:0 0 60px var(--cg);animation:cdpop 0.6s cubic-bezier(0.34,1.56,0.64,1);}
+    @keyframes cdpop{from{transform:scale(0.3);opacity:0}to{transform:scale(1);opacity:1}}
+
+    /* Flash overlay */
+    .fl-ov{position:fixed;inset:0;z-index:150;background:rgba(255,75,0,0.14);pointer-events:none;opacity:0;transition:opacity 0.1s;}
+    .fl-ov.show{opacity:1;}
+
+    /* Answer feedback */
+    .ans-ov{position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 0.15s;}
+    .ans-ov.show{opacity:1;}
+    .ans-ov-icon{font-size:8rem;animation:aopop 0.3s ease;}
+    @keyframes aopop{from{transform:scale(0.3)}to{transform:scale(1)}}
+
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+    .shake{animation:shake 0.32s ease;}
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><div class="ambient-orb orb-1"></div><div class="ambient-orb orb-2"></div></div>
+  <div class="fl-ov" id="fl-ov"></div>
+  <div class="ans-ov" id="ans-ov"><div class="ans-ov-icon" id="ans-ov-icon"></div></div>
+  <div class="cd-ov" id="cd-ov"><div class="cd-num" id="cd-num">3</div></div>
+
+  <div class="modal-overlay hidden" id="modal-quit">
+    <div class="modal-box">
+      <p class="modal-title">Abandonner la mission ?</p>
+      <p class="modal-sub">Ton XP de cette partie sera perdu.</p>
+      <div class="modal-actions">
+        <button class="btn-d" onclick="forceQuit()">Quitter</button>
+        <button class="btn-s" style="flex:1" onclick="closeQuit()">Continuer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="hud-player">
+      <div class="hud-av" id="hud-av">A</div>
+      <div><div class="hud-name" id="hud-name">Agent</div><div id="hud-rk" class="hud-rk rank-recrue">🪖 Recrue</div></div>
+    </div>
+    <div class="hud-mid">
+      <div class="hud-rlbl">MANCHE <span id="hud-r">1</span>/<span id="hud-rt">5</span></div>
+      <div class="hud-prog"><div class="hud-prog-fill" id="hud-pf"></div></div>
+    </div>
+    <div class="hud-sc"><span class="hud-sc-num" id="hud-sc">0</span><span class="hud-sc-lbl">pts</span></div>
+  </div>
+
+  <div class="page" style="min-height:calc(100vh - 58px)">
+    <div class="game-area">
+      <div class="opp-bar hidden" id="opp-bar"></div>
+      <div class="timer-wrap" id="timer-wrap">
+        <svg class="tsv" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ttrack" cx="60" cy="60" r="52"/>
+          <circle class="tarc" cx="60" cy="60" r="52" id="tarc"/>
+        </svg>
+        <div class="t-inner"><span class="t-num" id="t-num">5</span><span class="t-sec">sec</span></div>
+      </div>
+      <div class="streak-bar" id="streak-bar"></div>
+      <div class="card word-card" id="word-card">
+        <div class="wc-sec"><div class="wc-lbl">Mot</div><div class="wc-word" id="gword">---</div></div>
+        <div class="wc-div"></div>
+        <div class="wc-sec"><div class="wc-lbl">Règle</div><div class="wc-rule" id="grule">---</div></div>
+      </div>
+      <div class="ans-wrap">
+        <div class="ans-row">
+          <input type="text" id="ans-inp" class="ans-inp" placeholder="Active le FLASH d'abord..." disabled autocomplete="off" spellcheck="false" autocapitalize="none">
+          <button class="btn-submit" onclick="submit()" id="btn-sub" disabled>✓</button>
+        </div>
+        <div class="ans-hint" id="ans-hint"></div>
+      </div>
+      <div class="g-actions">
+        <button class="btn-flash" id="btn-flash" onclick="triggerFlash()">⚡ FLASH</button>
+        <button class="btn-quit" onclick="openQuit()">Quitter</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="audio.js"></script>
+  <script src="words-fr.js"></script>
+  <script>
+    Audio.init();
+    Audio.playGameMusic();
+
+    const cfg   = JSON.parse(sessionStorage.getItem('fb_config')||'{}');
+    const MODE  = cfg.mode||'solo';
+    const DIFF  = cfg.diff||'normal';
+    const PLAYERS = cfg.players||['Agent'];
+    const ROOM  = cfg.roomCode||'';
+    const DTIME = {easy:10,normal:5,hard:3,daily:5};
+    const DXP   = {easy:10,normal:15,hard:25,daily:30};
+    const MAX_R = 5;
+    const FBONUS= 10;
+
+    const RULES=[
+      {id:'no-e',label:'Sans la lettre E',check:w=>!w.includes('e')},
+      {id:'no-a',label:'Sans la lettre A',check:w=>!w.includes('a')},
+      {id:'long',label:'6 lettres ou plus',check:w=>w.length>=6},
+      {id:'short',label:'4 lettres max',check:w=>w.length<=4},
+      {id:'vowel',label:'Commence par une voyelle',check:w=>'aeiouéèêëàù'.includes(w[0])},
+      {id:'double',label:'Contient une lettre double',check:w=>/(.)\1/.test(w)},
+      {id:'no-s',label:'Sans la lettre S',check:w=>!w.includes('s')},
+      {id:'five',label:'Exactement 5 lettres',check:w=>w.length===5},
+    ];
+    const DAILY_RULE_STR = sessionStorage.getItem('fb_daily_rule');
+
+    const G={
+      players:[...PLAYERS],scores:{},streaks:{},
+      idx:0,round:1,tLeft:5,flashPhase:false,
+      word:'',rule:null,tIv:null,arcLen:0,
+      correct:0,missed:0,bestStreak:0,xpEarned:0,
+      wordValidated:false,
+    };
+
+    // Word validation debounce
+    let _validTimer=null;
+
+    window.addEventListener('load',()=>{
+      const arc=document.getElementById('tarc');
+      G.arcLen=2*Math.PI*parseFloat(arc.getAttribute('r'));
+      arc.style.strokeDasharray=G.arcLen; arc.style.strokeDashoffset=0;
+      G.players.forEach(p=>{G.scores[p]=0;G.streaks[p]=0;});
+      const profile=loadProfile(), rank=getRank(profile.xp);
+      document.getElementById('hud-rt').textContent=MAX_R;
+      document.getElementById('hud-av').textContent=(G.players[0])[0].toUpperCase();
+      document.getElementById('hud-name').textContent=G.players[0];
+      const rkEl=document.getElementById('hud-rk');
+      rkEl.textContent=`${rank.icon} ${rank.label}`; rkEl.className=`hud-rk ${rank.css}`;
+
+      if(MODE==='online'&&ROOM){
+        RoomEngine.join(ROOM,G.players[0]);
+        RoomEngine.onUpdate=(players)=>renderOpp(players);
+        document.getElementById('opp-bar').classList.remove('hidden');
+      }
+
+      const inp=document.getElementById('ans-inp');
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter')submit();});
+
+      // Live word validation as user types
+      inp.addEventListener('input',()=>{
+        const val=inp.value.trim().toLowerCase();
+        const hint=document.getElementById('ans-hint');
+        if(!val){inp.className='ans-inp';hint.textContent='';hint.className='ans-hint';return;}
+        // Quick local check first
+        const inDict=isWordInDictionary(val);
+        if(inDict){
+          inp.classList.add('valid-word'); inp.classList.remove('invalid-word');
+          hint.textContent='✓ Mot reconnu'; hint.className='ans-hint ok';
+          SFX.typing();
+          return;
+        }
+        // Debounce API check
+        inp.classList.remove('valid-word','invalid-word');
+        hint.textContent='Vérification...'; hint.className='ans-hint check';
+        clearTimeout(_validTimer);
+        _validTimer=setTimeout(async()=>{
+          const ok=await isValidWord(val);
+          if(inp.value.trim().toLowerCase()!==val) return; // stale
+          if(ok){
+            inp.classList.add('valid-word'); inp.classList.remove('invalid-word');
+            hint.textContent='✓ Mot reconnu'; hint.className='ans-hint ok';
+          } else {
+            inp.classList.add('invalid-word'); inp.classList.remove('valid-word');
+            hint.textContent='✗ Mot non reconnu'; hint.className='ans-hint bad';
+          }
+        },500);
+      });
+
+      startCountdown();
+    });
+
+    function renderOpp(players){
+      const bar=document.getElementById('opp-bar'); if(!bar) return;
+      bar.innerHTML=Object.entries(players)
+        .filter(([n])=>n!==G.players[0])
+        .map(([n,d])=>`<div class="opp-chip ${d.status||''}"><div class="opp-av">${n[0]}</div><div class="opp-name">${n}</div><div class="opp-sc">${d.score||0}</div></div>`)
+        .join('');
+    }
+
+    function startCountdown(){
+      let c=3;
+      const ov=document.getElementById('cd-ov'),num=document.getElementById('cd-num');
+      ov.classList.remove('hidden');
+      num.textContent=c; SFX.countdown(); narrate('countdown3');
+      Audio.playCountdownMusic();
+      const iv=setInterval(()=>{
+        c--;
+        if(c>0){
+          num.textContent=c; num.style.animation='none'; void num.offsetWidth; num.style.animation='';
+          SFX.countdown();
+          if(c===2) narrate('countdown2');
+          if(c===1) narrate('countdown1');
+        } else {
+          clearInterval(iv);
+          num.textContent='GO!'; num.style.color='var(--fl)';
+          SFX.go(); narrate('go');
+          setTimeout(()=>{
+            ov.classList.add('hidden');
+            Audio.stopMusic(); Audio.playGameMusic();
+            newRound();
+          },700);
+        }
+      },900);
+    }
+
+    function newRound(){
+      if(G.round>MAX_R){endGame();return;}
+      G.flashPhase=false; G.wordValidated=false;
+      G.word=pickRandom(GAME_WORDS);
+      G.rule=MODE==='daily'&&DAILY_RULE_STR
+        ? RULES.find(r=>r.label===DAILY_RULE_STR)||pickRandom(RULES)
+        : pickRandom(RULES);
+      G.tLeft=DTIME[DIFF]||5;
+
+      const wEl=document.getElementById('gword');
+      wEl.style.cssText='opacity:0;transform:scale(0.65);transition:none';
+      document.getElementById('grule').textContent=G.rule.label;
+      requestAnimationFrame(()=>{
+        wEl.style.cssText='opacity:1;transform:scale(1);transition:opacity 0.3s ease,transform 0.3s cubic-bezier(0.34,1.56,0.64,1)';
+        wEl.textContent=G.word.toUpperCase();
+      });
+
+      const inp=document.getElementById('ans-inp'),sub=document.getElementById('btn-sub');
+      inp.value=''; inp.disabled=true; inp.placeholder="Active le FLASH d'abord...";
+      inp.className='ans-inp'; document.getElementById('ans-hint').textContent='';
+      sub.disabled=true;
+      const fb=document.getElementById('btn-flash');
+      fb.disabled=false; fb.classList.remove('used');
+      document.getElementById('timer-wrap').classList.remove('warn','flash-mode');
+      updateHUD(); updateStreak(); startTimer(G.tLeft);
+      if(MODE==='online') RoomEngine.simulateBotRound();
+    }
+
+    function startTimer(dur){
+      stopTimer(); G.tLeft=dur;
+      const max=G.flashPhase?FBONUS:(DTIME[DIFF]||5);
+      setTD(G.tLeft,max);
+      G.tIv=setInterval(()=>{
+        G.tLeft--;
+        setTD(G.tLeft,max);
+        if(G.tLeft<=3&&G.tLeft>0){ SFX.tickDanger(); vibrate(30); document.getElementById('timer-wrap').classList.add('warn'); }
+        if(G.tLeft<=0){stopTimer();loseTurn('⏰ Temps écoulé !');}
+      },1000);
+    }
+    function stopTimer(){ clearInterval(G.tIv); G.tIv=null; }
+    function setTD(cur,max){
+      const n=document.getElementById('t-num'),a=document.getElementById('tarc');
+      if(n) n.textContent=Math.max(0,cur);
+      if(a&&G.arcLen) a.style.strokeDashoffset=G.arcLen*(1-Math.max(0,cur/max));
+    }
+
+    function triggerFlash(){
+      if(G.flashPhase) return;
+      G.flashPhase=true; stopTimer();
+      SFX.flash(); vibrate([50,30,100]);
+      const fo=document.getElementById('fl-ov'); fo.classList.add('show'); setTimeout(()=>fo.classList.remove('show'),200);
+      document.getElementById('timer-wrap').classList.remove('warn');
+      document.getElementById('timer-wrap').classList.add('flash-mode');
+      const fb=document.getElementById('btn-flash'); fb.disabled=true; fb.classList.add('used');
+      const inp=document.getElementById('ans-inp'),sub=document.getElementById('btn-sub');
+      inp.disabled=false; inp.placeholder='Ta réponse (vrai mot FR)...'; sub.disabled=false; inp.focus();
+      showToast('⚡ FLASH ! Réponds vite !','flash'); narrate('flash');
+      startTimer(FBONUS);
+      if(MODE==='online') RoomEngine.broadcast({status:'typing'});
+    }
+
+    async function submit(){
+      if(!G.flashPhase){showToast('Active le FLASH d\'abord !','warn');vibrate(40);return;}
+      const raw=document.getElementById('ans-inp').value.trim();
+      if(!raw) return;
+
+      // Bloquer soumission pendant validation
+      const btn=document.getElementById('btn-sub'); btn.disabled=true;
+
+      const hint=document.getElementById('ans-hint');
+      hint.textContent='Vérification...'; hint.className='ans-hint check';
+
+      // 1. Vérifier que c'est un vrai mot
+      const wordOk=await isValidWord(raw);
+      if(!wordOk){
+        hint.textContent='✗ Mot non reconnu dans le dictionnaire'; hint.className='ans-hint bad';
+        document.getElementById('ans-inp').classList.add('invalid-word');
+        SFX.error(); vibrate([60,30,60]);
+        showToast('Ce mot n\'existe pas !','danger');
+        btn.disabled=false;
+        return;
+      }
+
+      stopTimer();
+      const player=G.players[G.idx];
+      const a=raw.toLowerCase().trim(), m=G.word.toLowerCase();
+
+      // 2. Règles du jeu
+      let gameOk=true, errorMsg='';
+      if(a===m){ gameOk=false; errorMsg='Ne redonne pas le même mot !'; }
+      else if(a[0]!==m[0]){ gameOk=false; errorMsg=`Commence par "${m[0].toUpperCase()}" !`; }
+      else if(!G.rule.check(a)){ gameOk=false; errorMsg=`Règle non respectée : ${G.rule.label}`; }
+
+      if(gameOk){
+        G.scores[player]++; G.streaks[player]++; G.correct++; G.xpEarned+=(DXP[DIFF]||15);
+        if(G.streaks[player]>G.bestStreak) G.bestStreak=G.streaks[player];
+        SFX.correct(); vibrate([30,20,60]); showFB('✅');
+        const s=G.streaks[player];
+        showToast(`+1 point${s>=3?` 🔥×${s}`:''}`, 'success');
+        if(s===10) narrate('streak10');
+        else if(s===5){narrate('streak5');SFX.streak();}
+        else if(s===3) narrate('streak3');
+        else narrate('correct');
+        popScore();
+        if(MODE==='online') RoomEngine.broadcast({status:'correct',score:G.scores[player],streak:G.streaks[player]});
+      } else {
+        G.streaks[player]=0; G.missed++;
+        SFX.wrong(); vibrate([80,40,80]); showFB('❌');
+        const c=document.getElementById('word-card'); c.classList.add('shake'); setTimeout(()=>c.classList.remove('shake'),350);
+        showToast(errorMsg,'danger'); narrate('wrong');
+        if(MODE==='online') RoomEngine.broadcast({status:'wrong',streak:0});
+      }
+
+      hint.textContent=''; document.getElementById('ans-inp').className='ans-inp';
+      btn.disabled=false;
+      updateStreak(); nextTurn();
+    }
+
+    function showFB(icon){
+      const ov=document.getElementById('ans-ov'),ic=document.getElementById('ans-ov-icon');
+      ic.textContent=icon; ov.classList.add('show'); setTimeout(()=>ov.classList.remove('show'),500);
+    }
+    function nextTurn(){
+      G.idx++; if(G.idx>=G.players.length){G.idx=0;G.round++;}
+      setTimeout(newRound,1300);
+    }
+    function loseTurn(msg){
+      const p=G.players[G.idx]; G.streaks[p]=0; G.missed++;
+      showFB('💀'); showToast(msg,'danger'); SFX.lose(); vibrate([100,50,200]); narrate('wrong');
+      if(MODE==='online') RoomEngine.broadcast({status:'wrong'});
+      updateStreak(); nextTurn();
+    }
+    function endGame(){
+      stopTimer(); Audio.stopMusic();
+      if(MODE==='online') RoomEngine.leave();
+      const profile=loadProfile();
+      profile.gamesPlayed++; profile.totalCorrect+=G.correct;
+      if(G.bestStreak>profile.bestStreak) profile.bestStreak=G.bestStreak;
+      if(MODE==='solo'||MODE==='daily'){
+        const mult=MODE==='daily'?2:1; G.xpEarned*=mult; profile.xp+=G.xpEarned;
+      }
+      let winner=G.players[0],maxPts=-1;
+      G.players.forEach(p=>{if(G.scores[p]>maxPts){maxPts=G.scores[p];winner=p;}});
+      if(G.players.length>1&&winner===G.players[0]) profile.wins++;
+      checkAchievements(profile); saveProfile(profile);
+      // Update Firebase leaderboard
+      if(MODE==='solo'||MODE==='daily') fbUpdateLeaderboard(profile.pseudo, profile.xp, getRank(profile.xp).id);
+      sessionStorage.setItem('fb_results',JSON.stringify({
+        mode:MODE,players:G.players,scores:G.scores,winner,
+        xpEarned:G.xpEarned,correct:G.correct,missed:G.missed,bestStreak:G.bestStreak,
+        onlinePlayers:MODE==='online'?Object.entries(RoomEngine.players)
+          .filter(([n])=>n!==G.players[0]).map(([n,d])=>({name:n,score:d.score||0})):[]
+      }));
+      Audio.playResultsMusic(maxPts>=3);
+      setTimeout(()=>window.location.href='results.html',800);
+    }
+    function updateHUD(){
+      const p=G.players[G.idx];
+      document.getElementById('hud-av').textContent=p[0].toUpperCase();
+      document.getElementById('hud-name').textContent=p;
+      document.getElementById('hud-r').textContent=G.round;
+      document.getElementById('hud-sc').textContent=G.scores[p];
+      document.getElementById('hud-pf').style.width=((G.round-1)/MAX_R*100)+'%';
+    }
+    function popScore(){
+      const el=document.getElementById('hud-sc'); el.textContent=G.scores[G.players[G.idx]];
+      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    }
+    function updateStreak(){
+      const p=G.players[G.idx],s=G.streaks[p]||0,bar=document.getElementById('streak-bar');
+      bar.innerHTML='';
+      for(let i=0;i<5;i++){const d=document.createElement('div');d.className='s-dot'+(i<s?' on':'');bar.appendChild(d);}
+    }
+    function openQuit(){ stopTimer(); SFX.openModal(); document.getElementById('modal-quit').classList.remove('hidden'); }
+    function closeQuit(){ SFX.closeModal(); document.getElementById('modal-quit').classList.add('hidden'); if(G.round<=MAX_R)startTimer(G.tLeft); }
+    function forceQuit(){ if(MODE==='online')RoomEngine.leave(); Audio.stopMusic(); window.location.href='menu.html'; }
+  </script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>FLASH BRAIN — Monde</title>
+  <link rel="stylesheet" href="core.css">
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <style>
+    body{padding-bottom:80px;}
+    .world-page{display:flex;flex-direction:column;align-items:center;padding:0 20px 40px;gap:20px;width:100%;}
+    .world-hd{width:100%;padding:24px 0 8px;text-align:center;}
+    .world-title{font-family:var(--ac);font-size:1.6rem;font-weight:900;color:var(--c);text-shadow:0 0 20px var(--cg);}
+    .world-sub{font-size:0.8rem;color:var(--txd);margin-top:4px;}
+    .my-rank{width:100%;max-width:380px;padding:16px 20px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rlg);display:flex;align-items:center;gap:16px;}
+    .mr-pos{font-family:var(--ac);font-size:2rem;font-weight:900;color:var(--c);min-width:50px;text-align:center;}
+    .mr-info{flex:1;}
+    .mr-lbl{font-size:0.66rem;color:var(--txd);text-transform:uppercase;letter-spacing:0.08em;}
+    .mr-name{font-weight:700;font-size:1rem;}
+    .mr-xp{font-size:0.76rem;color:var(--pu);font-weight:600;}
+    .tabs{display:flex;width:100%;max-width:380px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);overflow:hidden;}
+    .tab-btn{flex:1;padding:11px 6px;background:transparent;border:none;cursor:pointer;font-size:0.76rem;font-weight:600;color:var(--txd);transition:var(--t);letter-spacing:0.04em;}
+    .tab-btn.active{background:var(--cd);color:var(--c);}
+    .tab-panel{display:none;width:100%;max-width:380px;flex-direction:column;gap:12px;}
+    .tab-panel.active{display:flex;}
+    .lb-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);}
+    .lb-row.me{border-color:var(--c);background:var(--cd);}
+    .lb-pos{font-family:var(--ac);font-size:0.95rem;font-weight:700;width:28px;color:var(--txd);text-align:center;}
+    .lb-pos.p1{color:var(--go);} .lb-pos.p2{color:#aaa;} .lb-pos.p3{color:#cd7f32;}
+    .lb-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;flex-shrink:0;}
+    .lb-av.c{background:var(--cd);border:1px solid var(--c);color:var(--c);}
+    .lb-av.p{background:var(--pud);border:1px solid var(--pu);color:var(--pu);}
+    .lb-av.g{background:rgba(255,209,102,0.12);border:1px solid var(--go);color:var(--go);}
+    .lb-info{flex:1;min-width:0;}
+    .lb-name{font-weight:600;font-size:0.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .lb-rk{font-size:0.66rem;color:var(--txd);}
+    .lb-xp{font-family:var(--ac);font-size:0.83rem;font-weight:700;color:var(--go);white-space:nowrap;}
+    .fb-badge{font-size:0.62rem;padding:2px 7px;border-radius:10px;background:rgba(255,75,0,0.15);border:1px solid var(--fl);color:var(--fl);margin-left:4px;}
+    .room-card{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);cursor:pointer;transition:var(--t);}
+    .room-card:hover{border-color:var(--brh);transform:translateX(4px);}
+    .room-live{display:flex;align-items:center;gap:5px;font-size:0.66rem;font-weight:700;color:var(--er);}
+    .live-dot{width:6px;height:6px;border-radius:50%;background:var(--er);animation:blink 1.2s infinite;}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+    .room-info{flex:1;}
+    .room-code{font-family:var(--ac);font-size:0.88rem;font-weight:700;}
+    .room-pl{font-size:0.7rem;color:var(--txd);}
+    .join-btn{padding:8px 14px;background:var(--c);color:#04040a;font-weight:700;font-size:0.76rem;border-radius:var(--rsm);border:none;cursor:pointer;transition:var(--t);}
+    .join-btn:hover{filter:brightness(1.1);}
+    .cr-card{padding:18px 20px;background:linear-gradient(135deg,rgba(168,85,247,0.1),rgba(0,229,255,0.06));border:1px solid rgba(168,85,247,0.3);border-radius:var(--rlg);display:flex;flex-direction:column;gap:12px;}
+    .cr-title{font-weight:700;color:var(--pu);font-size:0.93rem;}
+    .cr-row{display:flex;gap:10px;}
+    .cr-row .f-input{flex:1;}
+    .cr-btn{padding:0 16px;height:48px;background:var(--pu);color:white;font-weight:700;border-radius:var(--rmd);border:none;cursor:pointer;white-space:nowrap;transition:var(--t);}
+    .cr-btn:hover{filter:brightness(1.1);}
+    .share-mini{display:flex;gap:8px;margin-top:4px;}
+    .share-mini button{flex:1;padding:9px;background:rgba(168,85,247,0.15);border:1px solid var(--pu);border-radius:var(--rsm);color:var(--pu);font-size:0.76rem;font-weight:600;cursor:pointer;transition:var(--t);}
+    .share-mini button:hover{background:rgba(168,85,247,0.25);}
+    .ch-card{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);}
+    .ch-ic{font-size:1.8rem;} .ch-info{flex:1;} .ch-name{font-weight:700;font-size:0.9rem;} .ch-desc{font-size:0.7rem;color:var(--txd);line-height:1.4;margin-top:2px;}
+    .ch-xp{font-family:var(--ac);font-size:0.76rem;color:var(--pu);font-weight:700;}
+    .loading-lb{padding:16px;text-align:center;font-size:0.82rem;color:var(--txd);}
+    .fb-status{font-size:0.68rem;padding:6px 12px;border-radius:20px;text-align:center;}
+    .fb-status.ok{background:rgba(6,214,160,0.1);border:1px solid var(--ok);color:var(--ok);}
+    .fb-status.off{background:rgba(239,71,111,0.1);border:1px solid var(--er);color:var(--er);}
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><div class="ambient-orb orb-1"></div><div class="ambient-orb orb-2"></div></div>
+  <div class="page fade-in">
+    <div class="page-inner">
+      <div class="world-page">
+        <div class="world-hd">
+          <div class="world-title">🌍 Arène Mondiale</div>
+          <div class="world-sub">Classement en temps réel</div>
+        </div>
+        <div id="fb-status-bar"></div>
+        <div class="my-rank" id="my-rank"></div>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('lb',this)">🏆 Classement</button>
+          <button class="tab-btn" onclick="switchTab('rooms',this)">🌐 Salles</button>
+          <button class="tab-btn" onclick="switchTab('ch',this)">⚡ Défis</button>
+        </div>
+        <div class="tab-panel active" id="tab-lb">
+          <div class="loading-lb" id="lb-loading">Chargement du classement...</div>
+          <div id="lb-list"></div>
+        </div>
+        <div class="tab-panel" id="tab-rooms">
+          <div class="s-label">Salles publiques actives</div>
+          <div id="rooms-list"><div class="loading-lb">Chargement des salles...</div></div>
+          <div class="cr-card">
+            <div class="cr-title">💜 Créer ou rejoindre une salle</div>
+            <div class="cr-row">
+              <input type="text" id="new-code" class="f-input" placeholder="Code (auto ou perso)" maxlength="6" autocomplete="off">
+              <button class="cr-btn" onclick="createRoom()">Créer</button>
+            </div>
+            <div class="share-mini" id="share-mini" style="display:none">
+              <button onclick="copyRoomLink()">📋 Copier le lien</button>
+              <button onclick="copyRoomCode()">🔑 Copier le code</button>
+            </div>
+          </div>
+        </div>
+        <div class="tab-panel" id="tab-ch">
+          <div class="s-label">Défis actifs</div>
+          <div id="ch-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav-bar">
+    <a class="nav-item" data-nav="menu" href="menu.html"><span class="nav-icon">🏠</span>Accueil</a>
+    <a class="nav-item active" data-nav="world" href="world.html"><span class="nav-icon">🌍</span>Monde</a>
+    <a class="nav-item" data-nav="profile" href="profile.html"><span class="nav-icon">👤</span>Profil</a>
+    <a class="nav-item" data-nav="settings" href="settings.html"><span class="nav-icon">⚙️</span>Réglages</a>
+  </nav>
+  <script src="engine.js"></script>
+  <script src="audio.js"></script>
+  <script>
+    Audio.init(); Audio.playMenuMusic();
+
+    const FAKE_LB=[
+      {pseudo:'NeuronX',xp:1820,rank:'legende'},{pseudo:'FlashQueen',xp:1540,rank:'legende'},
+      {pseudo:'BrainStorm',xp:1120,rank:'elite'},{pseudo:'EliteZero',xp:870,rank:'elite'},
+      {pseudo:'MindHack',xp:650,rank:'expert'},{pseudo:'SynapseRed',xp:420,rank:'expert'},
+      {pseudo:'CortexBlu',xp:280,rank:'agent'},{pseudo:'AlphaThink',xp:190,rank:'agent'},
+      {pseudo:'NovaBrain',xp:95,rank:'recrue'},{pseudo:'Zap_Jr',xp:40,rank:'recrue'},
+    ];
+    const CHALLENGES=[
+      {icon:'⚡',name:'Sprint Cérébral',desc:'Gagne 3 parties en mode Normal',xp:'+50 XP'},
+      {icon:'🔥',name:'Série Parfaite',desc:'5 bonnes réponses consécutives',xp:'+75 XP'},
+      {icon:'💀',name:'Survivant',desc:'Termine une partie en Difficile',xp:'+100 XP'},
+      {icon:'🌍',name:'Premier Contact',desc:'1 partie en Arène Mondiale',xp:'+40 XP'},
+      {icon:'🏆',name:'Top 3',desc:'Top 3 d\'une salle online',xp:'+150 XP'},
+    ];
+
+    const profile=loadProfile(), r=getRank(profile.xp);
+
+    window.addEventListener('load',()=>{
+      // Status Firebase
+      const sb=document.getElementById('fb-status-bar');
+      if(_firebaseReady){
+        sb.innerHTML=`<div class="fb-status ok" style="width:100%;max-width:380px">🟢 Firebase connecté — classement mondial réel activé</div>`;
+      } else {
+        sb.innerHTML=`<div class="fb-status off" style="width:100%;max-width:380px">🔴 Firebase non configuré — classement de démonstration. Voir GUIDE_FIREBASE.html</div>`;
+      }
+
+      // My rank block
+      document.getElementById('my-rank').innerHTML=`
+        <div class="mr-pos" id="my-pos">#?</div>
+        <div class="mr-info"><div class="mr-lbl">Ton classement mondial</div><div class="mr-name">${profile.pseudo||'Agent'}</div><div class="mr-xp">${r.icon} ${r.label} · ${profile.xp} XP</div></div>
+        <span class="rank-badge ${r.css}">${r.icon}</span>`;
+
+      setActiveNav('world');
+      loadLeaderboard();
+      loadRooms();
+      buildChallenges();
+    });
+
+    async function loadLeaderboard(){
+      const loadEl=document.getElementById('lb-loading');
+      const listEl=document.getElementById('lb-list');
+      let data=null;
+
+      if(_firebaseReady){
+        data=await fbGetLeaderboard(20);
+      }
+
+      // Fusionner avec fake si Firebase vide
+      if(!data||data.length===0) data=[...FAKE_LB];
+
+      // Insérer le joueur courant s'il n'est pas dedans
+      const myName=profile.pseudo||'Agent';
+      if(!data.find(p=>p.pseudo===myName)){
+        data.push({pseudo:myName,xp:profile.xp,rank:getRank(profile.xp).id,isMe:true});
+        data.sort((a,b)=>b.xp-a.xp);
+      } else {
+        data.find(p=>p.pseudo===myName).isMe=true;
+      }
+
+      const myPos=data.findIndex(p=>p.isMe)+1;
+      document.getElementById('my-pos').textContent='#'+myPos;
+
+      if(loadEl) loadEl.style.display='none';
+      const avc={legende:'g',elite:'g',expert:'p',agent:'c',recrue:'c'};
+      const posC=['p1','p2','p3'];
+      const isFB=_firebaseReady;
+
+      listEl.innerHTML=data.slice(0,15).map((p,i)=>{
+        const rk=RANKS.find(rk=>rk.id===p.rank)||RANKS[0];
+        return`<div class="lb-row ${p.isMe?'me':''}">
+          <div class="lb-pos ${posC[i]||''}">${i===0?'👑':i===1?'🥈':i===2?'🥉':i+1}</div>
+          <div class="lb-av ${avc[p.rank]||'c'}">${(p.pseudo||'?')[0].toUpperCase()}</div>
+          <div class="lb-info"><div class="lb-name">${p.pseudo||'?'}${p.isMe?' (toi)':''}${isFB&&!p.isMe?'<span class="fb-badge">LIVE</span>':''}</div><div class="lb-rk">${rk.icon} ${rk.label}</div></div>
+          <div class="lb-xp">${p.xp} XP</div>
+        </div>`;
+      }).join('');
+    }
+
+    async function loadRooms(){
+      const listEl=document.getElementById('rooms-list');
+      let rooms=null;
+
+      if(_firebaseReady) rooms=await fbGetPublicRooms();
+
+      if(!rooms||rooms.length===0){
+        // Fake rooms si Firebase pas configuré
+        rooms=[
+          {code:'4892',host:'NeuronX',mode:'Normal'},
+          {code:'7731',host:'FlashQueen',mode:'Difficile'},
+        ];
+      }
+
+      listEl.innerHTML=rooms.length?rooms.map(r=>`
+        <div class="room-card">
+          <div><div class="room-live"><div class="live-dot"></div>LIVE</div><div class="room-code">#${r.code}</div><div class="room-pl">Hôte : ${r.host} · ${r.mode||'Normal'}</div></div>
+          <button class="join-btn" onclick="joinRoom('${r.code}')">Rejoindre</button>
+        </div>`).join(''):'<div class="loading-lb">Aucune salle active — crée la première !</div>';
+    }
+
+    function buildChallenges(){
+      const p=loadProfile();
+      document.getElementById('ch-list').innerHTML=CHALLENGES.map(c=>`
+        <div class="ch-card"><div class="ch-ic">${c.icon}</div><div class="ch-info"><div class="ch-name">${c.name}</div><div class="ch-desc">${c.desc}</div></div><div><div class="ch-xp">${c.xp}</div><div style="font-size:1.1rem">🔒</div></div></div>`).join('');
+    }
+
+    function switchTab(id,btn){
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active'); document.getElementById('tab-'+id).classList.add('active');
+      SFX.select();
+    }
+
+    function joinRoom(code){
+      SFX.navigate(); Audio.stopMusic();
+      sessionStorage.setItem('fb_mode','online');
+      sessionStorage.setItem('fb_room_prefill',code);
+      window.location.href='setup.html';
+    }
+
+    async function createRoom(){
+      const inp=document.getElementById('new-code');
+      if(!inp.value) inp.value=Math.floor(1000+Math.random()*9000).toString();
+      const code=inp.value, pseudo=profile.pseudo||'Agent';
+
+      if(_firebaseReady){
+        const ok=await fbCreateRoom(code,pseudo,'Normal');
+        if(ok) showToast('Salle #'+code+' créée sur Firebase !','success');
+        else showToast('Salle créée localement','info');
+      } else {
+        showToast('Salle #'+code+' prête !','success');
+      }
+
+      document.getElementById('share-mini').style.display='flex';
+      SFX.flash();
+    }
+
+    function copyRoomCode(){
+      const code=document.getElementById('new-code').value;
+      navigator.clipboard?.writeText(code).then(()=>showToast('Code '+code+' copié !','success')).catch(()=>showToast('Code : '+code,'info',4000));
+      SFX.copy();
+    }
+    function copyRoomLink(){
+      const code=document.getElementById('new-code').value;
+      const url=`${location.origin}${location.pathname.replace('world.html','index.html')}?room=${code}`;
+      navigator.clipboard?.writeText(url).then(()=>showToast('Lien copié !','success')).catch(()=>showToast(url,'info',6000));
+      SFX.copy();
+    }
+  </script>
+</body>
+</html>

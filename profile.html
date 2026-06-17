@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>FLASH BRAIN — Profil</title>
+  <link rel="stylesheet" href="core.css">
+  <style>
+    body{padding-bottom:80px;}
+    .pro-page{display:flex;flex-direction:column;align-items:center;padding:0 20px 40px;gap:20px;width:100%;}
+    .pro-hero{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 0 10px;text-align:center;width:100%;}
+    .pro-av{width:72px;height:72px;border-radius:50%;background:var(--cd);border:2px solid var(--c);display:flex;align-items:center;justify-content:center;font-family:var(--ac);font-size:1.8rem;font-weight:900;color:var(--c);box-shadow:0 0 24px var(--cd);}
+    .pro-name{font-family:var(--ac);font-size:1.4rem;font-weight:900;color:var(--tx);}
+    .pro-since{font-size:0.7rem;color:var(--txd);}
+    .xp-blk{width:100%;max-width:380px;padding:18px 20px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rlg);display:flex;flex-direction:column;gap:10px;}
+    .xp-blk-top{display:flex;justify-content:space-between;align-items:center;}
+    .xp-blk-val{font-family:var(--ac);font-size:1.4rem;font-weight:700;color:var(--pu);}
+    .xp-blk-bar{height:10px;background:var(--br);border-radius:5px;overflow:hidden;}
+    .xp-blk-fill{height:100%;background:var(--pu);border-radius:5px;transition:width 1s;box-shadow:0 0 8px var(--pu);}
+    .xp-blk-lbls{display:flex;justify-content:space-between;font-size:0.68rem;color:var(--txd);}
+    .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:380px;}
+    .st{display:flex;flex-direction:column;gap:4px;padding:14px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);}
+    .st-val{font-family:var(--ac);font-size:1.4rem;font-weight:700;}
+    .st-lbl{font-size:0.66rem;color:var(--txd);text-transform:uppercase;letter-spacing:0.06em;}
+    .ach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:380px;}
+    .ach{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:12px 8px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);}
+    .ach.done{border-color:var(--go);background:rgba(255,209,102,0.06);}
+    .ach:not(.done){opacity:0.32;filter:grayscale(1);}
+    .ach-ic{font-size:1.6rem;}
+    .ach-lbl{font-size:0.63rem;font-weight:600;line-height:1.3;}
+    .rank-road{display:flex;flex-direction:column;gap:8px;width:100%;max-width:380px;}
+    .rr{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);}
+    .rr.cur{border-color:var(--c);background:var(--cd);}
+    .rr.done-r{opacity:0.5;}
+    .rr-ic{font-size:1.5rem;flex-shrink:0;}
+    .rr-info{flex:1;}
+    .rr-name{font-weight:700;font-size:0.9rem;}
+    .rr-xp{font-size:0.7rem;color:var(--txd);}
+    .edit-blk{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px;}
+    .edit-row{display:flex;gap:10px;}
+    .edit-row .f-input{flex:1;}
+    .save-btn{padding:0 18px;height:48px;background:var(--c);color:#04040a;font-weight:700;border-radius:var(--rmd);border:none;cursor:pointer;white-space:nowrap;transition:var(--t);}
+    .save-btn:hover{filter:brightness(1.1);}
+    .dz{width:100%;max-width:380px;padding:16px;border:1px solid rgba(239,71,111,0.2);border-radius:var(--rmd);display:flex;flex-direction:column;gap:10px;}
+    .dz-title{font-size:0.73rem;font-weight:700;color:var(--er);text-transform:uppercase;letter-spacing:0.08em;}
+    .dz-desc{font-size:0.78rem;color:var(--txd);}
+    .reset-btn{padding:10px 16px;background:transparent;border:1px solid var(--er);border-radius:var(--rsm);color:var(--er);font-size:0.85rem;cursor:pointer;align-self:flex-start;transition:var(--t);}
+    .reset-btn:hover{background:rgba(239,71,111,0.1);}
+    .sec-lbl{font-size:0.69rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--txd);align-self:flex-start;width:100%;max-width:380px;}
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><div class="ambient-orb orb-1"></div><div class="ambient-orb orb-2"></div></div>
+  <div class="page fade-in">
+    <div class="page-inner"><div class="pro-page" id="pro-page"></div></div>
+  </div>
+  <nav class="nav-bar">
+    <a class="nav-item" data-nav="menu" href="menu.html"><span class="nav-icon">🏠</span>Accueil</a>
+    <a class="nav-item" data-nav="world" href="world.html"><span class="nav-icon">🌍</span>Monde</a>
+    <a class="nav-item active" data-nav="profile" href="profile.html"><span class="nav-icon">👤</span>Profil</a>
+    <a class="nav-item" data-nav="settings" href="settings.html"><span class="nav-icon">⚙️</span>Réglages</a>
+  </nav>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="engine.js"></script>
+  <script src="audio.js"></script>
+  <script src="words-fr.js"></script>
+  <script>
+    function render(){
+      const p=loadProfile(), r=getRank(p.xp), n=getNextRank(p.xp), pct=getXPProgress(p.xp);
+      const since=p.createdAt?new Date(p.createdAt).toLocaleDateString('fr-FR'):'---';
+      const c=document.getElementById('pro-page');
+      c.innerHTML=`
+        <div class="pro-hero">
+          <div class="pro-av">${(p.pseudo||'A')[0].toUpperCase()}</div>
+          <div class="pro-name">${p.pseudo||'Agent'}</div>
+          <span class="rank-badge ${r.css}">${r.icon} ${r.label}</span>
+          <div class="pro-since">Agent depuis le ${since}</div>
+        </div>
+        <div class="xp-blk">
+          <div class="xp-blk-top"><div><div style="font-size:0.7rem;color:var(--txd);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Rang actuel</div><div style="font-weight:700">${r.icon} ${r.label}</div></div><div class="xp-blk-val">${p.xp} XP</div></div>
+          <div class="xp-blk-bar"><div class="xp-blk-fill" id="xpf" style="width:0%"></div></div>
+          <div class="xp-blk-lbls"><span>${r.minXP} XP</span><span>${n?n.minXP+' XP → '+n.icon+' '+n.label:'Rang Maximum 🔥'}</span></div>
+        </div>
+        <div class="stats-grid">
+          <div class="st"><span class="st-val" style="color:var(--go)">${p.gamesPlayed}</span><span class="st-lbl">Parties jouées</span></div>
+          <div class="st"><span class="st-val" style="color:var(--ok)">${p.wins}</span><span class="st-lbl">Victoires</span></div>
+          <div class="st"><span class="st-val" style="color:var(--fl)">${p.bestStreak}</span><span class="st-lbl">Meilleure série</span></div>
+          <div class="st"><span class="st-val" style="color:var(--c)">${p.totalCorrect}</span><span class="st-lbl">Réponses OK</span></div>
+        </div>
+        <div class="sec-lbl">Succès (${p.achievements?.length||0}/${ACHIEVEMENTS.length})</div>
+        <div class="ach-grid">${ACHIEVEMENTS.map(a=>`<div class="ach ${p.achievements?.includes(a.id)?'done':''}"><div class="ach-ic">${a.icon}</div><div class="ach-lbl">${a.label}</div></div>`).join('')}</div>
+        <div class="sec-lbl">Chemin des rangs</div>
+        <div class="rank-road">${RANKS.map(rk=>{const done=p.xp>=rk.minXP,cur=rk.id===r.id;return`<div class="rr ${cur?'cur':done?'done-r':''}"><div class="rr-ic">${rk.icon}</div><div class="rr-info"><div class="rr-name">${rk.label}</div><div class="rr-xp">${rk.minXP} XP requis</div></div><div>${done?(cur?'⚡':'✓'):'🔒'}</div></div>`;}).join('')}</div>
+        <div class="sec-lbl">Modifier mon pseudo</div>
+        <div class="edit-blk">
+          <div class="edit-row">
+            <input type="text" id="ep" class="f-input" value="${p.pseudo||''}" maxlength="20" placeholder="Nouveau pseudo" autocomplete="off">
+            <button class="save-btn" onclick="savePseudo()">Sauver</button>
+          </div>
+        </div>
+        <div class="dz">
+          <div class="dz-title">⚠️ Zone dangereuse</div>
+          <div class="dz-desc">Réinitialiser ton profil supprime tout. Irréversible.</div>
+          <button class="reset-btn" onclick="confirmReset()">Réinitialiser</button>
+        </div>
+      `;
+      setTimeout(()=>{const f=document.getElementById('xpf');if(f)f.style.width=pct+'%';},300);
+    }
+    function savePseudo(){
+      const v=document.getElementById('ep')?.value.trim();
+      if(!v){showToast('Pseudo invalide !','warn');return;}
+      const p=loadProfile(); p.pseudo=v; saveProfile(p);
+      showToast('Pseudo mis à jour !','success'); SFX.correct();
+      setTimeout(render,500);
+    }
+    function confirmReset(){
+      if(confirm('Vraiment tout réinitialiser ? Irréversible.')){
+        localStorage.removeItem('fb_profile');
+        showToast('Profil réinitialisé','danger');
+        setTimeout(()=>window.location.href='index.html',1000);
+      }
+    }
+    window.addEventListener('load',render);
+  </script>
+</body>
+</html>

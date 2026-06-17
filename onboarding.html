@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>FLASH BRAIN — Bienvenue</title>
+  <link rel="stylesheet" href="core.css">
+  <style>
+    body{overflow:hidden;}
+    .ob-dots{position:fixed;top:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:20;}
+    .ob-dot{width:32px;height:4px;border-radius:2px;background:var(--br);transition:background 0.3s;}
+    .ob-dot.active{background:var(--c);box-shadow:0 0 6px var(--c);}
+    .ob-dot.done{background:rgba(0,229,255,0.3);}
+
+    .ob-slide{
+      position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;padding:40px 24px 60px;
+      opacity:0;transform:translateY(20px);transition:opacity 0.4s ease,transform 0.4s ease;
+      pointer-events:none;
+    }
+    .ob-slide.active{opacity:1;transform:none;pointer-events:all;}
+    .ob-slide.exit{opacity:0;transform:translateY(-20px);pointer-events:none;}
+
+    .ob-icon{font-size:5rem;margin-bottom:24px;animation:bounce 2.2s ease-in-out infinite;}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+    .ob-title{font-family:var(--ac);font-size:clamp(1.4rem,5vw,2rem);font-weight:900;color:var(--c);text-align:center;margin-bottom:12px;letter-spacing:0.08em;text-shadow:0 0 20px var(--cg);}
+    .ob-text{font-size:0.97rem;color:var(--txd);text-align:center;line-height:1.7;max-width:320px;margin-bottom:32px;}
+    .ob-text strong{color:var(--tx);}
+    .ob-text .hl{color:var(--go);font-weight:700;}
+    .ob-text .fl{color:var(--fl);font-weight:700;}
+
+    .ob-demo{width:100%;max-width:340px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rlg);padding:20px;margin-bottom:28px;}
+    .ob-demo-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--br);font-size:0.88rem;}
+    .ob-demo-row:last-child{border-bottom:none;}
+    .ob-demo-lbl{color:var(--txf);font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;}
+    .ob-demo-val{font-weight:700;}
+
+    .ob-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:300px;padding:15px 24px;background:var(--c);color:#04040a;font-weight:700;font-size:1rem;border-radius:var(--rmd);box-shadow:0 0 24px var(--cg);border:none;cursor:pointer;transition:var(--t);}
+    .ob-btn:hover{filter:brightness(1.1);transform:translateY(-2px);}
+    .ob-btn.fl-btn{background:linear-gradient(135deg,var(--fl),#ff0080);color:white;box-shadow:0 0 24px var(--flg);}
+
+    .rank-list{display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;margin-bottom:28px;}
+    .rank-row{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);}
+    .rank-row-icon{font-size:1.4rem;}
+    .rank-row-info{flex:1;}
+    .rank-row-name{font-weight:700;font-size:0.9rem;}
+    .rank-row-xp{font-size:0.7rem;color:var(--txd);}
+
+    .ob-field{width:100%;max-width:300px;margin-bottom:16px;}
+    .ob-field input{text-align:center;font-size:1.1rem;font-weight:700;}
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <div class="ob-dots" id="ob-dots"></div>
+
+  <!-- SLIDE 0 : Accueil -->
+  <div class="ob-slide active" id="ob-0">
+    <div class="ob-icon">⚡</div>
+    <h1 class="ob-title">Bienvenue dans<br>FLASH BRAIN</h1>
+    <p class="ob-text">Tu viens d'activer ton <strong>implant cérébral</strong>.<br>Ta mission : devenir le plus rapide des <span class="hl">Agents Mentaux</span>.</p>
+    <button class="ob-btn" onclick="next()">Commencer l'initiation →</button>
+  </div>
+
+  <!-- SLIDE 1 : Règles -->
+  <div class="ob-slide" id="ob-1">
+    <div class="ob-icon">🧠</div>
+    <h1 class="ob-title">Comment jouer</h1>
+    <div class="ob-demo">
+      <div class="ob-demo-row">
+        <div><div class="ob-demo-lbl">Mot donné</div><div class="ob-demo-val" style="color:var(--c);font-family:var(--ac)">SOLEIL</div></div>
+        <div><div class="ob-demo-lbl">Règle</div><div class="ob-demo-val" style="color:var(--go)">Sans la lettre A</div></div>
+      </div>
+      <div class="ob-demo-row">
+        <div><div class="ob-demo-lbl">Ta réponse valide</div><div class="ob-demo-val" style="color:var(--ok)">SPORT ✓</div></div>
+        <div><div class="ob-demo-lbl">Pourquoi ?</div><div class="ob-demo-val" style="font-size:0.78rem;color:var(--txd)">Commence par S, pas de A</div></div>
+      </div>
+    </div>
+    <p class="ob-text">Un <strong>mot</strong> apparaît. Donne un autre mot qui <span class="hl">commence par la même lettre</span> et respecte la <span class="hl">règle affichée</span>.</p>
+    <button class="ob-btn" onclick="next()">Compris ! →</button>
+  </div>
+
+  <!-- SLIDE 2 : FLASH -->
+  <div class="ob-slide" id="ob-2">
+    <div class="ob-icon">⚡</div>
+    <h1 class="ob-title">Le FLASH</h1>
+    <p class="ob-text">Le timer tourne. Tu dois d'abord appuyer sur <span class="fl">⚡ FLASH</span> pour débloquer ta zone de réponse.<br><br>Le FLASH te donne <strong>+10 secondes</strong> bonus — mais c'est ta seule chance de répondre par manche !</p>
+    <button class="ob-btn fl-btn" onclick="next()">⚡ Compris, allons-y !</button>
+  </div>
+
+  <!-- SLIDE 3 : Rangs -->
+  <div class="ob-slide" id="ob-3">
+    <div class="ob-icon">🏆</div>
+    <h1 class="ob-title">Évolue & Grimpe</h1>
+    <div class="rank-list">
+      <div class="rank-row"><span class="rank-row-icon">🪖</span><div class="rank-row-info"><div class="rank-row-name" style="color:#aaa">Recrue</div><div class="rank-row-xp">0 XP — Point de départ</div></div></div>
+      <div class="rank-row"><span class="rank-row-icon">🔵</span><div class="rank-row-info"><div class="rank-row-name" style="color:var(--c)">Agent</div><div class="rank-row-xp">100 XP</div></div></div>
+      <div class="rank-row"><span class="rank-row-icon">💜</span><div class="rank-row-info"><div class="rank-row-name" style="color:var(--pu)">Expert</div><div class="rank-row-xp">300 XP</div></div></div>
+      <div class="rank-row"><span class="rank-row-icon">⭐</span><div class="rank-row-info"><div class="rank-row-name" style="color:var(--go)">Elite</div><div class="rank-row-xp">700 XP</div></div></div>
+      <div class="rank-row"><span class="rank-row-icon">🔥</span><div class="rank-row-info"><div class="rank-row-name" style="color:var(--fl)">Légende</div><div class="rank-row-xp">1500 XP</div></div></div>
+    </div>
+    <button class="ob-btn" onclick="next()">Que la montée commence →</button>
+  </div>
+
+  <!-- SLIDE 4 : Pseudo -->
+  <div class="ob-slide" id="ob-4">
+    <div class="ob-icon">🪖</div>
+    <h1 class="ob-title">Ton identité</h1>
+    <p class="ob-text">Choisis ton <strong>nom de code</strong>, Agent.<br>Il apparaîtra dans les classements en ligne.</p>
+    <div class="ob-field">
+      <label class="f-label" for="ob-pseudo">Nom de code</label>
+      <input type="text" id="ob-pseudo" class="f-input" placeholder="Ex: NeuronX, FlashBoss..." maxlength="20" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="ob-btn" onclick="finish()">⚡ Activer mon implant</button>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="engine.js"></script>
+  <script src="audio.js"></script>
+  <script src="words-fr.js"></script>
+  <script>
+    const TOTAL = 5;
+    let cur = 0;
+    const dotsEl = document.getElementById('ob-dots');
+    for (let i=0;i<TOTAL;i++){
+      const d=document.createElement('div');
+      d.className='ob-dot'+(i===0?' active':'');
+      dotsEl.appendChild(d);
+    }
+    function updateDots(){
+      dotsEl.querySelectorAll('.ob-dot').forEach((d,i)=>{
+        d.className='ob-dot'+(i===cur?' active':i<cur?' done':'');
+      });
+    }
+    function next(){
+      SFX.navigate();
+      const c=document.getElementById('ob-'+cur);
+      c.classList.add('exit');
+      setTimeout(()=>{
+        c.classList.remove('active','exit');
+        cur++;
+        if(cur<TOTAL){
+          document.getElementById('ob-'+cur).classList.add('active');
+          updateDots();
+          if(cur===2) narrate('flash');
+          else if(cur===3) SFX.levelup();
+        }
+      },380);
+    }
+    function finish(){
+      const pseudo=document.getElementById('ob-pseudo').value.trim();
+      if(!pseudo){showToast('Donne-toi un nom de code !','warn');document.getElementById('ob-pseudo').focus();return;}
+      SFX.win(); narrate('welcome');
+      const p=loadProfile();
+      p.pseudo=pseudo; p.firstTime=false; p.createdAt=new Date().toISOString();
+      saveProfile(p);
+      const sl=document.getElementById('ob-4');
+      sl.style.cssText='opacity:0;transform:scale(1.05);transition:all 0.5s ease;';
+      setTimeout(()=>window.location.href='menu.html',600);
+    }
+    document.getElementById('ob-pseudo').addEventListener('keydown',e=>{if(e.key==='Enter')finish();});
+    Audio.init(); Audio.playOnboardingMusic(); setTimeout(()=>narrate('welcome'),800);
+  </script>
+</body>
+</html>

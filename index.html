@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>FLASH BRAIN ⚡</title>
+  <link rel="stylesheet" href="core.css">
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <style>
+    body{display:flex;align-items:center;justify-content:center;min-height:100vh;overflow:hidden;}
+    .loader{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;}
+    .l-bolt{font-size:5rem;animation:bolt 1.2s ease-in-out infinite alternate;filter:drop-shadow(0 0 24px var(--c));}
+    @keyframes bolt{from{transform:scale(0.85) rotate(-8deg);opacity:0.6}to{transform:scale(1.12) rotate(8deg);opacity:1}}
+    .l-title{font-family:var(--ac);font-size:clamp(2rem,8vw,3.2rem);font-weight:900;letter-spacing:0.15em;color:var(--c);text-shadow:0 0 40px var(--cg);}
+    .l-sub{font-size:0.82rem;color:var(--txd);letter-spacing:0.1em;}
+    .l-bar{width:220px;height:4px;background:var(--br);border-radius:2px;overflow:hidden;}
+    .l-fill{height:100%;width:0%;background:var(--c);box-shadow:0 0 8px var(--c);border-radius:2px;animation:lf 2.4s cubic-bezier(0.4,0,0.2,1) forwards;}
+    @keyframes lf{0%{width:0%}60%{width:75%}100%{width:100%}}
+    .l-status{font-size:0.7rem;color:var(--txf);letter-spacing:0.06em;height:1em;}
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+  <div class="loader">
+    <div class="l-bolt">⚡</div>
+    <div class="l-title">FLASH BRAIN</div>
+    <div class="l-sub">Agents Mentaux — Saison 1</div>
+    <div class="l-bar"><div class="l-fill"></div></div>
+    <div class="l-status" id="l-status">Initialisation...</div>
+  </div>
+  <script src="engine.js"></script>
+  <script src="audio.js"></script>
+  <script>
+    const MSGS=['Chargement des neurones...','Calibration du cortex...','Connexion au réseau neural...','Synchronisation Firebase...','Système prêt.'];
+    let si=0;
+    const sv=setInterval(()=>{if(si<MSGS.length)document.getElementById('l-status').textContent=MSGS[si++];else clearInterval(sv);},460);
+    // Check for room code in URL (join link)
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomFromUrl = urlParams.get('room');
+    if(roomFromUrl) sessionStorage.setItem('fb_room_prefill', roomFromUrl);
+    setTimeout(()=>{
+      const p=loadProfile();
+      window.location.href=(p.firstTime||!p.pseudo)?'onboarding.html':'menu.html';
+    },2600);
+  </script>
+</body>
+</html>

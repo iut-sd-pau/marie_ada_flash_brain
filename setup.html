@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>FLASH BRAIN — Setup</title>
+  <link rel="stylesheet" href="core.css">
+  <style>
+    body{padding-bottom:80px;}
+    .setup-hd{width:100%;display:flex;align-items:center;gap:14px;padding:18px 20px;border-bottom:1px solid var(--br);}
+    .back-btn{width:36px;height:36px;border-radius:50%;background:var(--bc);border:1px solid var(--br);display:flex;align-items:center;justify-content:center;font-size:1.1rem;cursor:pointer;color:var(--tx);flex-shrink:0;transition:var(--t);}
+    .back-btn:hover{border-color:var(--c);color:var(--c);}
+    .setup-title{font-family:var(--ac);font-size:1.1rem;color:var(--c);}
+
+    .setup-body{width:100%;max-width:420px;display:flex;flex-direction:column;gap:20px;padding:24px 20px;}
+    .panel{display:none;flex-direction:column;gap:16px;}
+    .panel.active{display:flex;}
+
+    .diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+    .diff-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 8px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);cursor:pointer;color:var(--txd);transition:var(--t);}
+    .diff-btn:hover{border-color:var(--brh);color:var(--tx);}
+    .diff-btn.active{border-color:var(--go);background:rgba(255,209,102,0.08);color:var(--go);box-shadow:0 0 12px rgba(255,209,102,0.15);}
+    .diff-icon{font-size:1.5rem;}
+    .diff-name{font-weight:700;font-size:0.85rem;}
+    .diff-hint{font-size:0.65rem;color:var(--txf);}
+    .diff-btn.active .diff-hint{color:rgba(255,209,102,0.6);}
+
+    .xp-pre{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);font-size:0.82rem;}
+    .xp-pre-lbl{color:var(--txd);}
+    .xp-pre-val{font-weight:700;color:var(--pu);font-family:var(--ac);font-size:0.9rem;}
+
+    .count-row{display:flex;align-items:center;justify-content:space-between;}
+    .count-ctrl{display:flex;align-items:center;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);overflow:hidden;}
+    .count-btn{width:44px;height:44px;background:transparent;color:var(--tx);font-size:1.3rem;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;transition:var(--t);}
+    .count-btn:hover{background:var(--cd);color:var(--c);}
+    .count-val{padding:0 20px;font-size:1.1rem;font-weight:700;color:var(--c);min-width:50px;text-align:center;}
+    .players-list{display:flex;flex-direction:column;gap:10px;max-height:34vh;overflow-y:auto;}
+    .player-row{display:flex;flex-direction:column;gap:6px;}
+
+    /* ONLINE */
+    .online-info{padding:14px 16px;background:rgba(255,209,102,0.06);border:1px solid rgba(255,209,102,0.2);border-radius:var(--rmd);font-size:0.82rem;color:var(--go);display:flex;gap:10px;}
+    .online-info-icon{font-size:1.2rem;flex-shrink:0;margin-top:1px;}
+
+    .room-row{display:flex;gap:10px;}
+    .room-row .f-input{flex:1;}
+    .gen-btn{padding:0 16px;height:48px;background:transparent;border:1px solid var(--brh);border-radius:var(--rmd);color:var(--tx);font-size:0.85rem;cursor:pointer;white-space:nowrap;transition:var(--t);}
+    .gen-btn:hover{background:var(--cd);color:var(--c);border-color:var(--c);}
+
+    /* Partage lien */
+    .share-box{padding:14px 16px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);display:flex;flex-direction:column;gap:10px;}
+    .share-title{font-size:0.75rem;font-weight:700;color:var(--txd);text-transform:uppercase;letter-spacing:0.08em;}
+    .share-link{font-family:var(--ac);font-size:0.82rem;color:var(--c);background:rgba(0,229,255,0.06);border:1px solid var(--br);border-radius:var(--rsm);padding:10px 12px;word-break:break-all;}
+    .share-row{display:flex;gap:8px;}
+    .copy-btn{flex:1;padding:10px;background:var(--c);color:#04040a;font-weight:700;font-size:0.82rem;border-radius:var(--rsm);border:none;cursor:pointer;transition:var(--t);}
+    .copy-btn:hover{filter:brightness(1.1);}
+
+    /* Daily */
+    .daily-box{padding:18px;background:linear-gradient(135deg,rgba(168,85,247,0.1),rgba(0,229,255,0.06));border:1px solid rgba(168,85,247,0.3);border-radius:var(--rlg);display:flex;flex-direction:column;gap:8px;}
+    .daily-box-title{font-weight:700;color:var(--pu);font-size:0.95rem;}
+    .daily-box-desc{font-size:0.8rem;color:var(--txd);line-height:1.5;}
+    .daily-rule-badge{padding:8px 14px;background:rgba(168,85,247,0.08);border-radius:var(--rsm);font-size:0.85rem;color:var(--pu);font-weight:600;}
+
+    .launch-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px;}
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+  <div class="page fade-in">
+    <div class="setup-hd">
+      <button class="back-btn" onclick="history.back()">←</button>
+      <span class="setup-title" id="setup-title">Configuration</span>
+    </div>
+    <div class="page-inner" style="align-items:center">
+      <div class="setup-body">
+
+        <!-- SOLO -->
+        <div class="panel" id="panel-solo">
+          <div>
+            <div class="f-label" style="margin-bottom:12px">Difficulté</div>
+            <div class="diff-grid">
+              <button class="diff-btn" data-diff="easy" onclick="selDiff(this,'easy')"><span class="diff-icon">🌱</span><span class="diff-name">Facile</span><span class="diff-hint">10 sec</span></button>
+              <button class="diff-btn active" data-diff="normal" onclick="selDiff(this,'normal')"><span class="diff-icon">⚡</span><span class="diff-name">Normal</span><span class="diff-hint">5 sec</span></button>
+              <button class="diff-btn" data-diff="hard" onclick="selDiff(this,'hard')"><span class="diff-icon">💀</span><span class="diff-name">Difficile</span><span class="diff-hint">3 sec</span></button>
+            </div>
+          </div>
+          <div class="xp-pre"><span class="xp-pre-lbl">XP gagnable par bonne réponse</span><span class="xp-pre-val" id="xp-pre">+15 XP</span></div>
+        </div>
+
+        <!-- LOCAL -->
+        <div class="panel" id="panel-local">
+          <div class="count-row">
+            <label class="f-label" style="margin:0">Nombre de joueurs</label>
+            <div class="count-ctrl">
+              <button class="count-btn" onclick="chgCount(-1)">−</button>
+              <span class="count-val" id="count-val">2</span>
+              <button class="count-btn" onclick="chgCount(1)">+</button>
+            </div>
+          </div>
+          <div class="players-list" id="players-list"></div>
+        </div>
+
+        <!-- ONLINE -->
+        <div class="panel" id="panel-online">
+          <div class="online-info">
+            <span class="online-info-icon">🌐</span>
+            <span>Crée une salle et partage le code ou le lien à tes amis. Des bots rejoignent si tu joues seul.</span>
+          </div>
+          <div>
+            <label class="f-label" for="op">Ton pseudo</label>
+            <input type="text" id="op" class="f-input" placeholder="Pseudo" maxlength="20" autocomplete="off">
+          </div>
+          <div>
+            <label class="f-label">Code de salle</label>
+            <div class="room-row">
+              <input type="text" id="room-code" class="f-input" placeholder="Ex: 4892" maxlength="6" autocomplete="off" oninput="updateShareLink()">
+              <button class="gen-btn" onclick="genCode()">Générer</button>
+            </div>
+          </div>
+          <div class="share-box" id="share-box" style="display:none">
+            <div class="share-title">📤 Partage à tes amis</div>
+            <div class="share-link" id="share-link">---</div>
+            <div class="share-row">
+              <button class="copy-btn" onclick="copyLink()">📋 Copier le lien</button>
+              <button class="copy-btn" style="background:var(--pu);color:white" onclick="copyCode()">🔑 Copier le code</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DAILY -->
+        <div class="panel" id="panel-daily">
+          <div class="daily-box">
+            <div class="daily-box-title">⚡ Défi du Jour</div>
+            <div class="daily-box-desc">Règle spéciale imposée · 5 manches · XP doublé · Un seul essai par jour</div>
+            <div class="daily-rule-badge" id="daily-rule-badge">Règle : Chargement...</div>
+          </div>
+        </div>
+
+        <div class="launch-wrap">
+          <button class="btn-p" onclick="launch()">Lancer la partie ⚡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="engine.js"></script>
+  <script src="audio.js"></script>
+  <script src="words-fr.js"></script>
+  <script>
+    const DIFF_XP={easy:10,normal:15,hard:25,daily:30};
+    const DAILY_RULES=['Sans la lettre E','Sans la lettre A','Mot de 6+ lettres','Commence par une voyelle','Contient une double lettre'];
+    let gameMode=sessionStorage.getItem('fb_mode')||'solo';
+    let diff='normal';
+    let pCount=2;
+
+    window.addEventListener('load',()=>{
+      const profile=loadProfile();
+      const titles={solo:'Entraînement Solo',local:'Multi Local',online:'Arène Mondiale',daily:'Défi du Jour'};
+      document.getElementById('setup-title').textContent=titles[gameMode]||'Configuration';
+
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      const panel=document.getElementById('panel-'+gameMode);
+      if(panel) panel.classList.add('active');
+
+      // Préremplir pseudo online
+      const opEl=document.getElementById('op');
+      if(opEl) opEl.value=profile.pseudo||'';
+
+      // Préremplir code depuis world.html si transmis
+      const prefill=sessionStorage.getItem('fb_room_prefill');
+      if(prefill && gameMode==='online'){
+        document.getElementById('room-code').value=prefill;
+        sessionStorage.removeItem('fb_room_prefill');
+        updateShareLink();
+      }
+
+      // Daily rule
+      const dayIdx=Math.floor(Date.now()/86400000)%DAILY_RULES.length;
+      const drEl=document.getElementById('daily-rule-badge');
+      if(drEl) drEl.textContent='Règle : '+DAILY_RULES[dayIdx];
+      if(gameMode==='daily') sessionStorage.setItem('fb_daily_rule',DAILY_RULES[dayIdx]);
+
+      if(gameMode==='local') genPlayers();
+      updateXPPre();
+    });
+
+    function selDiff(btn,d){
+      diff=d;
+      document.querySelectorAll('.diff-btn').forEach(b=>b.classList.toggle('active',b.dataset.diff===d));
+      updateXPPre(); SFX.tick();
+    }
+    function updateXPPre(){
+      const el=document.getElementById('xp-pre');
+      if(el) el.textContent='+'+(DIFF_XP[gameMode==='daily'?'daily':diff]||15)+' XP';
+    }
+    function chgCount(delta){
+      pCount=Math.max(2,Math.min(10,pCount+delta));
+      document.getElementById('count-val').textContent=pCount;
+      genPlayers(); SFX.tick();
+    }
+    function genPlayers(){
+      const c=document.getElementById('players-list'); if(!c) return;
+      const ex=Array.from(c.querySelectorAll('.pi')).map(i=>i.value);
+      c.innerHTML='';
+      for(let i=1;i<=pCount;i++){
+        const row=document.createElement('div'); row.className='player-row';
+        const lbl=document.createElement('label'); lbl.className='f-label'; lbl.htmlFor='p'+i; lbl.textContent='Joueur '+i;
+        const inp=document.createElement('input'); inp.type='text'; inp.id='p'+i; inp.className='f-input pi';
+        inp.placeholder='Nom joueur '+i; inp.maxLength=20; inp.autocomplete='off'; inp.value=ex[i-1]||'';
+        row.appendChild(lbl); row.appendChild(inp); c.appendChild(row);
+      }
+    }
+    function genCode(){
+      const code=Math.floor(1000+Math.random()*9000).toString();
+      document.getElementById('room-code').value=code;
+      updateShareLink(); SFX.tick();
+    }
+    function updateShareLink(){
+      const code=document.getElementById('room-code')?.value||'';
+      const box=document.getElementById('share-box');
+      const lnk=document.getElementById('share-link');
+      if(!code){if(box)box.style.display='none';return;}
+      if(box) box.style.display='flex';
+      // Lien simulé — en prod : remplacer par ton vrai domaine
+      const url=`flashbrain.app/join?room=${code}`;
+      if(lnk) lnk.textContent=url;
+    }
+    function copyLink(){
+      const lnk=document.getElementById('share-link')?.textContent||'';
+      navigator.clipboard?.writeText(lnk).then(()=>showToast('Lien copié !','success')).catch(()=>showToast(lnk,'info',4000));
+      SFX.correct();
+    }
+    function copyCode(){
+      const code=document.getElementById('room-code')?.value||'';
+      navigator.clipboard?.writeText(code).then(()=>showToast('Code '+code+' copié !','success')).catch(()=>showToast('Code : '+code,'info',4000));
+      SFX.correct();
+    }
+    function launch(){
+      const profile=loadProfile();
+      const cfg={mode:gameMode,diff,players:[],roomCode:''};
+      if(gameMode==='solo'||gameMode==='daily'){
+        cfg.players=[profile.pseudo||'Agent'];
+      } else if(gameMode==='local'){
+        document.querySelectorAll('.pi').forEach((inp,i)=>cfg.players.push(inp.value.trim()||'Joueur '+(i+1)));
+      } else {
+        const pseudo=document.getElementById('op')?.value.trim();
+        const code=document.getElementById('room-code')?.value.trim();
+        if(!pseudo){showToast('Entre ton pseudo !','warn');return;}
+        if(!code){showToast('Génère ou entre un code de salle !','warn');return;}
+        cfg.players=[pseudo]; cfg.roomCode=code;
+      }
+      sessionStorage.setItem('fb_config',JSON.stringify(cfg));
+      SFX.navigate();
+      window.location.href='game.html';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>FLASH BRAIN — Menu</title>
+  <link rel="stylesheet" href="core.css">
+  <style>
+    body{padding-bottom:80px;}
+    .hero{width:100%;padding:28px 20px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;}
+    .hero-bolt{font-size:3.5rem;animation:bolt 2.5s ease-in-out infinite alternate;filter:drop-shadow(0 0 16px var(--c));}
+    @keyframes bolt{from{transform:scale(0.88)}to{transform:scale(1.1)}}
+    .hero-greeting{font-size:0.78rem;color:var(--txd);letter-spacing:0.06em;}
+    .hero-name{font-family:var(--ac);font-size:1.5rem;font-weight:900;color:var(--c);text-shadow:0 0 20px var(--cg);}
+
+    .qs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:420px;padding:0 20px;margin-bottom:4px;}
+    .qs-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:13px 8px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);}
+    .qs-val{font-family:var(--ac);font-size:1.25rem;font-weight:700;}
+    .qs-lbl{font-size:0.62rem;color:var(--txd);text-transform:uppercase;letter-spacing:0.08em;}
+
+    .section{width:100%;max-width:420px;padding:0 20px;margin-top:16px;}
+    .sec-title{font-size:0.68rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--txd);margin-bottom:12px;}
+
+    .daily-card{display:flex;align-items:center;gap:14px;padding:16px 18px;background:linear-gradient(135deg,rgba(168,85,247,0.12),rgba(0,229,255,0.07));border:1px solid rgba(168,85,247,0.3);border-radius:var(--rlg);cursor:pointer;transition:var(--t);}
+    .daily-card:hover{transform:translateX(4px);border-color:var(--pu);}
+    .daily-icon{font-size:2rem;}
+    .daily-body{flex:1;}
+    .daily-name{font-weight:700;font-size:0.95rem;color:var(--pu);}
+    .daily-desc{font-size:0.73rem;color:var(--txd);}
+    .daily-timer{font-family:var(--ac);font-size:0.72rem;color:var(--txd);white-space:nowrap;}
+
+    .mode-cards{display:flex;flex-direction:column;gap:12px;}
+    .mode-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:18px 18px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rlg);cursor:pointer;transition:var(--t);text-align:left;}
+    .mode-card:hover{background:var(--bch);transform:translateX(4px);}
+    .mode-card:active{transform:scale(0.98);}
+    .mode-card.featured{border-color:var(--c);box-shadow:0 0 18px var(--cd);}
+    .mode-card.multi{border-color:var(--pu);}
+    .mode-card.online{border-color:var(--go);}
+    .mode-card::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;border-radius:0 2px 2px 0;opacity:0;transition:opacity 0.2s;}
+    .mode-card.featured::before{background:var(--c);opacity:1;}
+    .mode-card.multi::before{background:var(--pu);opacity:1;}
+    .mode-card.online::before{background:var(--go);opacity:1;}
+    .mc-icon{font-size:2.2rem;flex-shrink:0;}
+    .mc-body{flex:1;}
+    .mc-name{font-weight:700;font-size:0.97rem;margin-bottom:3px;}
+    .mc-desc{font-size:0.75rem;color:var(--txd);line-height:1.4;}
+    .mc-badge{position:absolute;top:12px;right:14px;font-size:0.63rem;font-weight:700;padding:3px 9px;border-radius:20px;}
+    .badge-new{background:rgba(6,214,160,0.2);border:1px solid var(--ok);color:var(--ok);}
+    .badge-hot{background:rgba(255,75,0,0.2);border:1px solid var(--fl);color:var(--fl);}
+    .badge-live{background:rgba(255,209,102,0.15);border:1px solid var(--go);color:var(--go);}
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+  <div class="page fade-in">
+    <div class="page-inner">
+      <div class="hero">
+        <div class="hero-greeting">Bienvenue, Agent</div>
+        <div class="hero-name" id="hero-name">---</div>
+        <div id="hero-rank" style="margin-top:4px"></div>
+        <div class="hero-bolt" style="margin-top:10px">⚡</div>
+      </div>
+      <div class="qs-grid">
+        <div class="qs-card"><div class="qs-val" id="qs-xp" style="color:var(--pu)">0</div><div class="qs-lbl">XP Total</div></div>
+        <div class="qs-card"><div class="qs-val" id="qs-games" style="color:var(--c)">0</div><div class="qs-lbl">Parties</div></div>
+        <div class="qs-card"><div class="qs-val" id="qs-streak" style="color:var(--fl)">0</div><div class="qs-lbl">Meilleure série</div></div>
+      </div>
+      <div class="section" style="margin-top:20px">
+        <div class="sec-title">⚡ Défi du jour</div>
+        <div class="daily-card" onclick="go('daily')">
+          <div class="daily-icon">🎯</div>
+          <div class="daily-body">
+            <div class="daily-name">Challenge #<span id="daily-num">---</span></div>
+            <div class="daily-desc">Règle spéciale · 5 manches · XP ×2</div>
+          </div>
+          <div class="daily-timer" id="daily-timer">--h --m</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="sec-title">Modes de jeu</div>
+        <div class="mode-cards">
+          <button class="mode-card featured" onclick="go('solo')">
+            <div class="mc-icon">🧍</div>
+            <div class="mc-body"><div class="mc-name">Entraînement Solo</div><div class="mc-desc">Niveaux progressifs · Gagne de l'XP · Monte en rang</div></div>
+            <span class="mc-badge badge-new">SOLO</span>
+          </button>
+          <button class="mode-card multi" onclick="go('local')">
+            <div class="mc-icon">👥</div>
+            <div class="mc-body"><div class="mc-name">Multi Local</div><div class="mc-desc">2 à 10 joueurs sur le même appareil · Sans niveau</div></div>
+            <span class="mc-badge badge-hot">LOCAL</span>
+          </button>
+          <button class="mode-card online" onclick="go('online')">
+            <div class="mc-icon">🌐</div>
+            <div class="mc-body"><div class="mc-name">Arène Mondiale</div><div class="mc-desc">Crée une salle · Invite tes amis · Affronte le monde</div></div>
+            <span class="mc-badge badge-live">LIVE</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav-bar">
+    <a class="nav-item active" data-nav="menu" href="menu.html"><span class="nav-icon">🏠</span>Accueil</a>
+    <a class="nav-item" data-nav="world" href="world.html"><span class="nav-icon">🌍</span>Monde</a>
+    <a class="nav-item" data-nav="profile" href="profile.html"><span class="nav-icon">👤</span>Profil</a>
+    <a class="nav-item" data-nav="settings" href="settings.html"><span class="nav-icon">⚙️</span>Réglages</a>
+  </nav>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="engine.js"></script>
+  <script src="audio.js"></script>
+  <script src="words-fr.js"></script>
+  <script>
+    window.addEventListener('load',()=>{
+      const p=loadProfile(), r=getRank(p.xp);
+      document.getElementById('hero-name').textContent=p.pseudo||'Agent';
+      document.getElementById('hero-rank').innerHTML=`<span class="rank-badge ${r.css}">${r.icon} ${r.label}</span>`;
+      document.getElementById('qs-xp').textContent=p.xp;
+      document.getElementById('qs-games').textContent=p.gamesPlayed;
+      document.getElementById('qs-streak').textContent=p.bestStreak;
+      const dayNum=Math.floor(Date.now()/86400000)%999+1;
+      document.getElementById('daily-num').textContent=dayNum;
+      const now=new Date(),next=new Date(now);next.setHours(24,0,0,0);
+      const diff=next-now,h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000);
+      document.getElementById('daily-timer').textContent=`${h}h ${m}m`;
+      setActiveNav('menu');
+      Audio.init(); Audio.playMenuMusic();
+      setTimeout(()=>narrate('welcome'),500);
+    });
+    function go(mode){
+      SFX.navigate();
+      sessionStorage.setItem('fb_mode',mode);
+      window.location.href='setup.html';
+    }
+  </script>
+</body>
+</html>
